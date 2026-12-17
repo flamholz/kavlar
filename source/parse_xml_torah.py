@@ -10,11 +10,13 @@ from lxml import etree
 from torah_model import FormattedText, ParashaDelimiter
 from torah_model import PasukStart, PasukFragment
 from torah_model import Perek, Sefer, Torah, TextFragment
+from torah_model import KetivQere, SourceAnnotation, SourceBreak
 
 
 # Classes that map directly to XML elements.
 ONTO_XML_CLASSES = [
-	Torah, Sefer, Perek, PasukStart, PasukFragment, TextFragment]
+	Torah, Sefer, Perek, PasukStart, PasukFragment, TextFragment,
+	KetivQere, SourceAnnotation, SourceBreak]
 
 XML_CLASS_MAPPING = dict(
 	(c.__name__, c)

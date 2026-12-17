@@ -1,7 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 
-import codecs
 import unittest
 
 from lxml import etree
@@ -22,9 +21,8 @@ class XmlTorahParserTest(unittest.TestCase):
 		root = parser.parse_xml_filename(fname)
 
 		tex = compiler.compile_torah_model(root)
-		fname = '../test_tex/test_compile.tex'
-		with codecs.open(fname, 'w', encoding='utf-8') as f:
-			f.write(tex)
+		self.assertIn(r'\begin{document}', tex)
+		self.assertIn(r'\end{document}', tex)
 
 
 if __name__ == '__main__':

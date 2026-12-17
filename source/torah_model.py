@@ -3,6 +3,8 @@
 
 """Classes describing the object model of a sefer torah or tikkun."""
 
+import re
+
 from lxml import etree
 
 
@@ -213,7 +215,7 @@ class PasukStart(XmlAble, TeXAble):
 
 	def to_tex(self, kavlar_config):
 		# For now the pasuk start is just whitespace.
-		return '\n'
+		return ' '
 
 
 class PasukFragment(Stream):
@@ -284,7 +286,7 @@ class TextFragment(XmlAble, TeXAble):
 		return cls(text)
 
 	def to_tex(self, kavlar_config):
-		return self.text
+		return re.sub(r'[\t\r\n ]+', ' ', self.text)
 
 
 class FormattedText(TextFragment):
@@ -332,6 +334,64 @@ class FormattedText(TextFragment):
 		elif self.kind == self.SMALL:
 			fmt = r'{\Small %s}'
 		return fmt % self.text
+
+
+class KetivQere(XmlAble, TeXAble):
+	"""A source-marked written form and its parenthesized reading."""
+
+	def __init__(self, ketiv, separator, qere):
+		self.ketiv = ketiv
+		self.separator = separator
+		self.qere = qere
+
+	def add_to_xml_tree(self, xml_elt):
+		xml_elt.append(etree.Element(
+			"KetivQere", ketiv=self.ketiv, separator=self.separator,
+			qere=self.qere))
+
+	@classmethod
+	def from_xml_elt(cls, xml_elt):
+		return cls(xml_elt.attrib["ketiv"], xml_elt.attrib["separator"],
+				   xml_elt.attrib["qere"])
+
+	def to_tex(self, kavlar_config):
+		raise ValueError("Ketiv/qere selection is not implemented; "
+						 "the source text requires editorial review")
+
+
+class SourceAnnotation(XmlAble, TeXAble):
+	"""A source navigation marker, distinct from scripture."""
+
+	def __init__(self, text, href, title):
+		self.text = text
+		self.href = href
+		self.title = title
+
+	def add_to_xml_tree(self, xml_elt):
+		xml_elt.append(etree.Element(
+			"SourceAnnotation", text=self.text, href=self.href, title=self.title))
+
+	@classmethod
+	def from_xml_elt(cls, xml_elt):
+		return cls(xml_elt.attrib["text"], xml_elt.attrib["href"],
+				   xml_elt.attrib["title"])
+
+	def to_tex(self, kavlar_config):
+		return ''
+
+
+class SourceBreak(XmlAble, TeXAble):
+	"""An HTML line break, preserved separately from a paragraph marker."""
+
+	def add_to_xml_tree(self, xml_elt):
+		xml_elt.append(etree.Element("SourceBreak"))
+
+	@classmethod
+	def from_xml_elt(cls, xml_elt):
+		return cls()
+
+	def to_tex(self, kavlar_config):
+		return ' '
 
 
 class ParashaDelimiter(XmlAble, TeXAble):
