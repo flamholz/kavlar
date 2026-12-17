@@ -37,7 +37,7 @@ class XmlTorahParserTest(unittest.TestCase):
 		actual_xml = self._norm_xml_string_for_torah_elt(shemot)
 
 		# XML generated from parsed tree should be equivalent to input XML.
-		self.assertEquals(expected_xml, actual_xml)
+		self.assertEqual(expected_xml, actual_xml)
 
 
 if __name__ == '__main__':

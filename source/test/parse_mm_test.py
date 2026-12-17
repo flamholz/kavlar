@@ -17,14 +17,14 @@ class MechonMamreParserTest(unittest.TestCase):
 		sefer_idx = 91
 		sefer = parser.parse_sefer_filename(
 			'../data/mamre.cantillation/c01.htm', sefer_idx)
-		self.assertEquals(sefer_idx, sefer.sefer_idx)
+		self.assertEqual(sefer_idx, sefer.sefer_idx)
 
 		for perek in sefer.iter_stream:
-			self.assertEquals(Perek, type(perek))
+			self.assertEqual(Perek, type(perek))
 
 		n_perakim = len(sefer.stream)
 		expected_perakim = 50  # Bereshit has 50
-		self.assertEquals(expected_perakim, n_perakim)
+		self.assertEqual(expected_perakim, n_perakim)
 
 		# For a particular perek, check it has the right
 		# number of psukim - same as number of TextFragments
@@ -40,11 +40,11 @@ class MechonMamreParserTest(unittest.TestCase):
 				actual_psukim += 1
 			if type(elt) == PasukStart:
 				# Pasuk indices increment
-				self.assertEquals(
+				self.assertEqual(
 					expected_pasuk_index, elt.pasuk_idx)
 				expected_pasuk_index += 1
 		# Expected number of psukim
-		self.assertEquals(expected_psukim, actual_psukim)
+		self.assertEqual(expected_psukim, actual_psukim)
 
 	def test_parse_torah_filename(self):
 		parser = MechonMamreParser()
@@ -54,17 +54,17 @@ class MechonMamreParserTest(unittest.TestCase):
 		torah = parser.parse_torah_filenames(fnames)
 
 		for sidx, sefer in enumerate(torah.iter_stream):
-			self.assertEquals(Sefer, type(sefer))
-			self.assertEquals(sidx, sefer.sefer_idx)
+			self.assertEqual(Sefer, type(sefer))
+			self.assertEqual(sidx, sefer.sefer_idx)
 			for pidx, perek in enumerate(sefer.iter_stream):
-				self.assertEquals(Perek, type(perek))
-				self.assertEquals(pidx, perek.perek_idx)
+				self.assertEqual(Perek, type(perek))
+				self.assertEqual(pidx, perek.perek_idx)
 
 				# Pasuk indices should increment
 				expected_pasuk_index = 0
 				for elt in perek.iter_stream:
 					if type(elt) == PasukStart:
-						self.assertEquals(
+						self.assertEqual(
 							expected_pasuk_index, elt.pasuk_idx)
 						expected_pasuk_index += 1
 					if type(elt) == PasukFragment:
@@ -84,7 +84,7 @@ class MechonMamreParserTest(unittest.TestCase):
 
 		n_sefarim = len(torah.stream)
 		expected_sefarim = 5
-		self.assertEquals(expected_sefarim, n_sefarim)
+		self.assertEqual(expected_sefarim, n_sefarim)
 
 		vayikra = torah.stream[2]
 		perek17 = vayikra.stream[16]
@@ -93,7 +93,7 @@ class MechonMamreParserTest(unittest.TestCase):
 		for elt in perek17.iter_stream:
 			if type(elt) == PasukFragment:
 				actual_psukim += 1
-		self.assertEquals(expected_psukim, actual_psukim)
+		self.assertEqual(expected_psukim, actual_psukim)
 
 		# Checks that the XML can be made.
 		torah_xml_elt = torah.to_xml_elt()
