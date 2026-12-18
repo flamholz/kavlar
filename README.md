@@ -45,6 +45,11 @@ PYTHONPATH=. python scripts/gen_torah_xml.py -c scripts/gen_torah_xml_config.jso
 The configuration's paths are relative to that working directory. The output
 is written to `source/torah.xml`, not over the checked-in XML.
 
+For an experimental, pinned comparison with Miqra according to the Masorah,
+including reproduction instructions and licensing caveats, see the
+[MAM source evaluation](docs/mam-source-evaluation.md). It does not change
+the default source or produce a verified scroll text.
+
 ## Layout Traditions
 This is a partial list of the layout traditions that we know of. It is not yet clear if all of them can be respected using standard LaTeX. 
 
