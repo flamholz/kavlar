@@ -80,6 +80,24 @@ mark an explicit pair.
 Current Mechon Mamre downloads were not obtainable in the earlier evaluation,
 so no conclusion is made about changes since 2016.
 
+## Layout compilation control
+
+The user identifies [tikkun.io's layout][tikkun-layout] as Davidovich's
+tikkun and a useful control for Kavlar's future compiler. Its pinned revision
+`57ba104e8de055cf92d3cf6aa91245bd92b34d60` has 245 numbered Torah column
+JSON files with line content, verse references and layout markers. Use these
+as a candidate reference for comparing column and line starts, gaps, and
+special passages when the matching text and tradition are selected.
+
+The exact relationship to Davidovich's tikkun needs independent confirmation:
+Kavlar's README describes 247 columns, while this snapshot has 245 files.
+The [MAM Torah-breaks sidecar][torah-breaks] aligns a tikkun.io-derived layout
+to MAM coordinates, but documents deliberate deviations; it is not an exact
+copy. Check those differences, versification and text variants before using
+either dataset as a golden test. The tikkun.io repository is MIT-licensed,
+but its README attributes its source text to the Sefaria API; verify text
+rights separately.
+
 ## Reproduce
 
 From the Kavlar repository root, with the Python dependencies listed in the
@@ -115,3 +133,5 @@ verified scroll tradition, not promotion of this projection into production.
 [tf]: https://github.com/MartijnNaaijer/aleppo/tree/db38ddc918fd5d6e47a118f24545bd925975a597
 [mam-license]: https://github.com/bdenckla/MAM-basics/blob/05a0f7355e8f0aeb818df3d21b286fe2c74a21f3/MAM-parsed/LICENSE.md
 [mm-license]: https://mechon-mamre.org/copy.htm
+[tikkun-layout]: https://github.com/akivajgordon/tikkun.io/tree/57ba104e8de055cf92d3cf6aa91245bd92b34d60/src/data/pages/torah
+[torah-breaks]: https://github.com/bdenckla/MAM-basics/blob/05a0f7355e8f0aeb818df3d21b286fe2c74a21f3/Torah-breaks/README.md
