@@ -9,15 +9,12 @@ import unicodedata
 import unittest
 
 from mam_prototype import MAM_REVISION, check_checkout, serialize_stream
+from mam_tikkun_slice import CONTROL_ANCHORS, compile_fixed_lines, fixed_lines
 
 
 TIKKUN_REVISION = "57ba104e8de055cf92d3cf6aa91245bd92b34d60"
 TIKKUN_FILE = "src/data/pages/torah/1.json"
-# Column 1, lines 8-11. The last address is the exclusive start of line 12.
-ANCHORS = (
-	(1, 1, 6, 1), (1, 1, 6, 9), (1, 1, 7, 6),
-	(1, 1, 7, 14), (1, 1, 8, 5),
-)
+ANCHORS = CONTROL_ANCHORS
 
 
 def control_words(text):
@@ -65,6 +62,58 @@ class TikkunControlTest(unittest.TestCase):
 		self.assertEqual([["א", "ב"], ["א"], ["א"], ["א"]],
 						 [[token["text"] for token in line] for line in lines])
 
+	def test_fixed_lines_reject_unexpected_source_layout_gaps(self):
+		from enum import Enum
+
+		class Gap(Enum):
+			PETUHAH = "petuhah"
+			SETUMAH = "setumah"
+
+		class Token:
+			def __init__(self, address, text, before=(), after=()):
+				self.address = address
+				self.text = text
+				self.before = before
+				self.after = after
+
+		tokens = [
+			Token(ANCHORS[0], "א", (Gap.PETUHAH,)),
+			Token((1, 1, 6, 2), "ב", (Gap.SETUMAH,)),
+			Token(ANCHORS[1], "ג", (" ",)),
+		]
+		with self.assertRaisesRegex(ValueError, "Unexpected source layout gap"):
+			fixed_lines(tokens, ANCHORS[:2])
+
+	def test_fixed_lines_preserve_source_separators_and_compile(self):
+		from enum import Enum
+
+		class Gap(Enum):
+			PETUHAH = "petuhah"
+
+		class Token:
+			def __init__(self, address, text, before=(), after=()):
+				self.address = address
+				self.text = text
+				self.before = before
+				self.after = after
+
+		tokens = [
+			Token((1, 1, 1, 1), "א", (Gap.PETUHAH,), ("־",)),
+			Token((1, 1, 1, 2), "ב", (), ("׃",)),
+			Token((1, 1, 2, 1), "ג"),
+			Token((1, 1, 2, 2), "ד", (" ",)),
+			Token((1, 1, 2, 3), "ה"),
+		]
+		lines = fixed_lines(
+			tokens,
+			((1, 1, 1, 1), (1, 1, 2, 2), (1, 1, 2, 3)),
+		)
+		self.assertEqual(["א־ב׃ ג", "ד"], lines)
+		tex = compile_fixed_lines(lines)
+		self.assertIn(r"\begin{document}", tex)
+		self.assertIn(r"\end{document}", tex)
+		self.assertEqual(2, tex.count(r"\noindent\mbox{"))
+
 	@unittest.skipUnless(
 		os.environ.get("KAVLAR_MAM_BASICS") and os.environ.get("KAVLAR_TIKKUN_IO"),
 		"Set KAVLAR_MAM_BASICS and KAVLAR_TIKKUN_IO for the pinned control",
@@ -104,6 +153,18 @@ class TikkunControlTest(unittest.TestCase):
 						and not (line_number == 8 and index == 0 and location == "before")
 					]
 					self.assertEqual([], gaps)
+
+		# The compiler slice explicitly selects the pointed qere stream and
+		# preserves the four reference line assignments in generated LaTeX.
+		qere_lines = fixed_lines(streams["qere"])
+		tex = compile_fixed_lines(qere_lines)
+		self.assertEqual(4, tex.count(r"\noindent\mbox{"))
+		rendered = re.findall(r"\\noindent\\mbox\{(.*?)\}\\par", tex)
+		self.assertEqual(4, len(rendered))
+		for line, reference in zip(rendered, control[7:11], strict=True):
+			self.assertEqual(control_words(reference["text"][0][0]),
+							 control_words(line))
+		self.assertIn("Genesis 1:6-8", tex)
 
 
 if __name__ == "__main__":
