@@ -92,17 +92,19 @@ The optional integration test compares the projected ketiv and qere against
 column 1, lines 8–11 (Genesis 1:6–8) of tikkun.io revision
 `57ba104e8de055cf92d3cf6aa91245bd92b34d60`. The lines are ordinary prose
 without internal special layout; the block starts after a petuhah. Recorded
-MAM token addresses specify each line's start and the exclusive end. The test
-compares every word in each line after removing points and treating maqaf and
-spaces as word separators. It checks neither pointing nor the distinction
-between maqaf and a space.
+MAM token addresses specify each line's start and the exclusive end. The
+test's end-to-end slice selects the pointed qere stream, compiles those four
+fixed lines through Kavlar's LaTeX template, and checks their generated line
+contents against tikkun.io after removing points and treating maqaf and spaces
+as word separators. It checks neither pointing nor the distinction between
+maqaf and a space.
 
-This verifies the projection against a small reference passage with
-**preselected** line breaks. It does not show that Kavlar can determine those
-breaks, justify a column, handle special passages, or reproduce the full
-tikkun. The [MAM Torah-breaks sidecar][torah-breaks] uses tikkun.io-derived
-anchors but also documents deliberate layout changes; it is not an independent
-validation of those breaks.
+This verifies a small source-to-LaTeX path with **preselected** line breaks.
+It does not show that Kavlar can determine those breaks, justify a column,
+handle special passages, or reproduce the full tikkun. The [MAM Torah-breaks
+sidecar][torah-breaks] uses tikkun.io-derived anchors but also documents
+deliberate layout changes; it is not an independent validation of those
+breaks.
 
 To run the control test, first clone the pinned MAM source as below, then:
 
