@@ -80,6 +80,42 @@ mark an explicit pair.
 Current Mechon Mamre downloads were not obtainable in the earlier evaluation,
 so no conclusion is made about changes since 2016.
 
+## Tikkun.io prose control
+
+The user identifies the [tikkun.io layout][tikkun] as Davidovich's tikkun.
+Its exact provenance needs confirmation: this pinned snapshot has 245
+numbered column files, whereas this project's README describes 247 Davidovich
+columns. Its repository is MIT-licensed, but its README identifies Sefaria as
+the source of its text, whose rights should be checked separately.
+
+The optional integration test compares the projected ketiv and qere against
+column 1, lines 8–11 (Genesis 1:6–8) of tikkun.io revision
+`57ba104e8de055cf92d3cf6aa91245bd92b34d60`. The lines are ordinary prose
+without internal special layout; the block starts after a petuhah. Recorded
+MAM token addresses specify each line's start and the exclusive end. The test
+compares every word in each line after removing points and treating maqaf and
+spaces as word separators. It checks neither pointing nor the distinction
+between maqaf and a space.
+
+This verifies the projection against a small reference passage with
+**preselected** line breaks. It does not show that Kavlar can determine those
+breaks, justify a column, handle special passages, or reproduce the full
+tikkun. The [MAM Torah-breaks sidecar][torah-breaks] uses tikkun.io-derived
+anchors but also documents deliberate layout changes; it is not an independent
+validation of those breaks.
+
+To run the control test, first clone the pinned MAM source as below, then:
+
+```sh
+git clone https://github.com/akivajgordon/tikkun.io.git ../kavlar-tikkun
+git -C ../kavlar-tikkun checkout --detach 57ba104e8de055cf92d3cf6aa91245bd92b34d60
+cd source
+KAVLAR_MAM_BASICS=../../kavlar-mam-basics KAVLAR_TIKKUN_IO=../../kavlar-tikkun python -m unittest discover -s test -p 'tikkun_control_test.py'
+```
+
+The integration test skips if either checkout is unspecified and rejects
+other revisions or modifications to the files it reads.
+
 ## Reproduce
 
 From the Kavlar repository root, with the Python dependencies listed in the
@@ -115,3 +151,5 @@ verified scroll tradition, not promotion of this projection into production.
 [tf]: https://github.com/MartijnNaaijer/aleppo/tree/db38ddc918fd5d6e47a118f24545bd925975a597
 [mam-license]: https://github.com/bdenckla/MAM-basics/blob/05a0f7355e8f0aeb818df3d21b286fe2c74a21f3/MAM-parsed/LICENSE.md
 [mm-license]: https://mechon-mamre.org/copy.htm
+[tikkun]: https://github.com/akivajgordon/tikkun.io/tree/57ba104e8de055cf92d3cf6aa91245bd92b34d60/src/data/pages/torah
+[torah-breaks]: https://github.com/bdenckla/MAM-basics/blob/05a0f7355e8f0aeb818df3d21b286fe2c74a21f3/Torah-breaks/README.md
