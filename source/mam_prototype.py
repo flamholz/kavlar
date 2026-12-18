@@ -237,6 +237,15 @@ def revision_input(path):
 	return {"file": path.name, "sha256": sha256(path)}
 
 
+def serialize_stream(tokens):
+	return [
+		{"address": list(t.address), "text": t.text,
+		 "before": [p if isinstance(p, str) else {"gap": p.value} for p in t.before],
+		 "after": [p if isinstance(p, str) else {"gap": p.value} for p in t.after]}
+		for t in tokens
+	]
+
+
 def build_report(mam_path, tf_path, mm_path):
 	mam_path = check_checkout(mam_path, MAM_REVISION,
 							  ["py", "MAM-parsed/plus", "MAM-morphhb/MAPM.xml"])
@@ -282,10 +291,7 @@ def build_report(mam_path, tf_path, mm_path):
 			"mam_gap_counts": dict(sorted(Counter(
 				kind for ch in mam.values() for _, kind, _ in ch.markers).items())),
 			"streams": {
-				reading: [{"address": list(t.address), "text": t.text,
-							"before": [p if isinstance(p, str) else {"gap": p.value} for p in t.before],
-							"after": [p if isinstance(p, str) else {"gap": p.value} for p in t.after]}
-						   for t in tokens]
+				reading: serialize_stream(tokens)
 				for reading, tokens in streams.items()
 			},
 		},
